@@ -6,8 +6,9 @@ Topology optimization answers a simple question: **if I can only use a certain a
 where should I put it to make the stiffest possible part?** The computer starts from a gray block
 and gradually removes material that isn't doing much work, until a structure appears.
 
-I wrote the whole thing myself in Python, using only NumPy and SciPy: the finite element solver
-that calculates how a part deforms, and the optimizer that decides where the material goes.
+I wrote the whole thing myself in Python, using NumPy and SciPy: the finite element solver
+that calculates how a part deforms, and the optimizer that decides where the material goes. The
+stress-constrained runs (Section 4) also use the `mmapy` package for the Method of Moving Asymptotes.
 Before trusting any result, I checked the code against textbook solutions and a well-known
 published benchmark. Then I used it to study a few engineering questions.
 

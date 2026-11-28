@@ -195,7 +195,8 @@ def main():
 
     def update(k):
         im.set_data(np.where(r["inside"], frames[k], np.nan))
-        txt.set_text(f"iteration {min(1 + 4 * k, r['iters'])}" if k < len(frames) - 1
+        # snapshots are taken at iteration 1 and then every 4th iteration
+        txt.set_text(f"iteration {1 if k == 0 else 4 * k}" if k < len(frames) - 1
                      else f"final design, iteration {r['iters']}")
         return im, txt
     anim = FuncAnimation(fig, update, frames=len(frames))

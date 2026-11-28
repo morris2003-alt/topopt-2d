@@ -1,0 +1,22 @@
+{
+  "rib_300": {
+    "nelx": 300,
+    "nely": 41,
+    "rmin": 3.0,
+    "c": 9.295117,
+    "iters": 193,
+    "stop": "compliance plateau",
+    "free_volume": 0.3,
+    "grayness": 0.3446
+  },
+  "rib_450": {
+    "nelx": 450,
+    "nely": 59,
+    "rmin": 4.5,
+    "c": 10.125389,
+    "iters": 263,
+    "stop": "compliance plateau",
+    "free_volume": 0.3,
+    "grayness": 0.3604
+  }
+}

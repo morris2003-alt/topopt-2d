@@ -31,6 +31,9 @@ published benchmark. Then I used it to study a few engineering questions.
 - **A stress limit makes the design safer for a small price.** I then added a stress constraint to the
   optimizer. On the standard L-bracket test, it lowers the stress at the sharp inside corner by about
   19–25% while the part loses only about 2–3% of its stiffness, with the same trend on three meshes.
+- **The same code works on an aerospace part.** Inside a NACA 2412 wing rib, the optimizer builds
+  diagonal braces that carry the lift from the skin into the two spars, and the layout is the same on
+  two meshes (Section 5).
 
 ---
 
@@ -264,7 +267,47 @@ stress-constrained problems, so it is not used as a conclusion. All runs are in
 `results/stress_study_summary.json`, `results/stress_study_140_summary.json` and
 `results/stress_study_200_summary.json`.
 
-## 5. Limitations
+## 5. Aerospace example: a wing rib
+
+A wing rib is the plate inside a wing that keeps the airfoil shape and passes the air loads from the
+skin into the spars. Real ribs have large lightening holes, so I wanted to see what layout the
+optimizer picks on its own. This part is in `src/wing_rib.py`. It only defines the problem; the
+solver and optimizer are the same code as above.
+
+**The model (simplified, 2D plane stress):**
+
+- Shape: NACA 2412 airfoil. The upper and lower surfaces are the camber line ± half the thickness,
+  with the thickness added vertically.
+- Everything outside the airfoil is forced to be empty. A skin flange along the outline and two spar
+  webs, at 25% and 70% of the chord, are forced to be solid (each about 1.2% of the chord thick).
+- The rib is attached to the spars, so every node on the two spar lines is fixed.
+- Lift (total 1) pushes up on the upper surface. It is largest near the leading edge and drops to zero
+  at the trailing edge, using the weight √((1 − x)/(x + 0.02)) along the chord.
+- Only 30% of the free material inside the rib may be used. The filter radius is 1% of the grid
+  width, so the smallest member has the same size on both meshes.
+
+![Wing rib optimization](results/wing_rib_optimization.gif)
+
+![Wing rib on two meshes](results/fig_wing_rib.png)
+
+| Mesh | Compliance | Iterations | Free material used |
+|---|---|---|---|
+| 300 × 41 | 9.2951 | 193 | 30.0% |
+| 450 × 59 | 10.1254 | 263 | 30.0% |
+
+The optimizer keeps the skin and spars and adds diagonal braces between them. The braces are densest
+near the leading edge, where the lift is largest, and only a few are left behind the rear spar; the
+rest of the rib becomes empty, much like the lightening holes in a real rib. Both meshes give the
+same layout. The compliance differs by about 9%, mainly because the skin and spars are a whole
+number of elements thick: 4 elements (1.35% of the chord) on the coarse mesh and 5 elements (1.12%)
+on the fine one, so the fine-mesh skin is relatively thinner and softer. The two numbers are therefore
+not directly comparable; the point of the check is that the layout does not change.
+
+This is a demonstration, not a rib design. A real rib would need the pressure on both surfaces,
+several flight load cases, buckling checks on the thin members, and holes for fuel lines and control
+cables.
+
+## 6. Limitations
 
 - 2D only, linear elastic, one load case, and only one goal (stiffness).
 - The density filter leaves blurry gray edges. I didn't add a sharpening step (such as Heaviside
@@ -280,7 +323,7 @@ stress-constrained problems, so it is not used as a conclusion. All runs are in
   formulations (for example minimum volume with local stress constraints), so the numbers are not
   directly comparable.
 
-## 6. What could come next
+## 7. What could come next
 
 - Heaviside projection, for crisp solid/empty designs
 - Stress constraints with adaptive p-norm scaling (Le et al. 2010) and a minimum-volume formulation
@@ -300,6 +343,7 @@ python verify_stress.py     # checks for the stress constraint (a few seconds)
 python run_stress.py        # stress-constrained L-bracket study, 100 x 100 (about 10 min)
 python run_stress.py 140    # the same study on a 140 x 140 mesh (longer)
 python run_stress.py 200    # and on a 200 x 200 mesh (about 1 hour)
+python wing_rib.py          # wing rib on two meshes, figure and GIF (about 3 min)
 ```
 
 The first three scripts together take about 5 minutes. Their results were reproduced exactly on Windows
@@ -329,6 +373,7 @@ src/
   stress.py           relaxed stresses, p-norm stress and its adjoint sensitivity
   verify_stress.py    checks for stress.py (exact answers and finite differences)
   run_stress.py       stress-constrained optimization with MMA, and the study
+  wing_rib.py         wing rib (NACA 2412) problem, two-mesh study and animation
   style.py            shared figure style
 results/              figures, GIF, and the saved output of every run
 ```
@@ -337,6 +382,7 @@ results/              figures, GIF, and the saved output of every run
 
 - Andreassen, E., Clausen, A., Schevenels, M., Lazarov, B. S., & Sigmund, O. (2011). Efficient topology
   optimization in MATLAB using 88 lines of code. *Structural and Multidisciplinary Optimization*, 43, 1–16.
+- Abbott, I. H., & von Doenhoff, A. E. (1959). *Theory of Wing Sections*. Dover. (NACA 4-digit airfoil equations)
 - Bendsøe, M. P., & Sigmund, O. (2003). *Topology Optimization: Theory, Methods, and Applications* (2nd ed.). Springer.
 - Bruggi, M. (2008). On an alternative approach to stress constraints relaxation in topology
   optimization. *Structural and Multidisciplinary Optimization*, 36, 125–141.
